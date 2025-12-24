@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Litigation Strategy Dashboard & Map</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;900&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1145d4",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101522",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "Noto Sans KR", "sans-serif"],
+                        "body": ["Public Sans", "Noto Sans KR", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Fade in animation for route transitions */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#0d111b] dark:text-white font-display min-h-screen flex flex-col overflow-x-hidden">
+    <div id="root"></div>
+
+    <!-- React Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Common Components ---
+
+        const Header = () => {
+            const location = useLocation();
+            
+            return (
+                <header class="sticky top-0 z-50 w-full border-b border-[#e7eaf3] dark:border-gray-800 bg-white/90 dark:bg-[#101522]/90 backdrop-blur-md">
+                    <div class="px-4 md:px-10 py-3 flex items-center justify-between max-w-7xl mx-auto w-full">
+                        <div class="flex items-center gap-4">
+                            <div class="size-8 text-primary bg-primary/10 rounded-lg flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[24px]">{location.pathname === '/' ? 'gavel' : 'balance'}</span>
+                            </div>
+                            <h2 class="text-lg font-bold leading-tight tracking-tight">Litigation Strategy Dashboard</h2>
+                        </div>
+                        <div class="hidden md:flex items-center gap-8">
+                            <nav class="flex items-center gap-6">
+                                <Link 
+                                    to="/" 
+                                    className={`text-sm font-medium transition-colors ${location.pathname === '/' ? 'font-bold text-primary' : 'hover:text-primary'}`}
+                                >
+                                    사건 개요
+                                </Link>
+                                <Link 
+                                    to="/strategy" 
+                                    className={`text-sm font-medium transition-colors ${location.pathname === '/strategy' ? 'font-bold text-primary' : 'hover:text-primary'}`}
+                                >
+                                    전략 맵
+                                </Link>
+                                <a class="text-sm font-medium hover:text-primary transition-colors cursor-pointer">증거 자료</a>
+                                <a class="text-sm font-medium hover:text-primary transition-colors cursor-pointer">설정</a>
+                            </nav>
+                            <div class="size-9 rounded-full bg-cover bg-center ring-2 ring-white dark:ring-gray-800 shadow-sm cursor-pointer" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDewYD8aYDbup7lYaFE1DpOlDiknXOBaXXTdLe9VebfwnOh1xML0kMor_GGAPBd-8wEiDp4II2WFSFlvBQDUvXV9ffTkXJfrO2qEq8GUYcL9eqnv65eYkrKmUZTYzEBCS1TuiD5hykplSs6lfZ7KwVXrS5CfZnsaQ-t6Chd43TEOW-OHLhT74vwNcGwuCAcOMQ4W7J_HQpvNtTMQrUNp4uUOm3WeWNicGLXjfa3BE06h0rTErIcDy8arSGx1tJ52SEQh9xgKHyOX_r9")'}}>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        const Footer = () => (
+            <footer class="bg-white dark:bg-[#1a202c] border-t border-[#e7eaf3] dark:border-gray-800 py-6 mt-10">
+                <div class="max-w-7xl mx-auto px-4 md:px-10 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                    <p>© 2024 LegalStrategy OS. All rights reserved.</p>
+                    <div class="flex gap-6">
+                        <a class="hover:text-primary transition-colors cursor-pointer">이용약관</a>
+                        <a class="hover:text-primary transition-colors cursor-pointer">개인정보처리방침</a>
+                        <a class="hover:text-primary transition-colors cursor-pointer">고객지원</a>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        // --- Screen 1: Dashboard ---
+
+        const DashboardPage = () => {
+            return (
+                <div className="fade-in">
+                    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-8">
+                        {/* Page Heading & Actions */}
+                        <div class="flex flex-col lg:flex-row justify-between items-start gap-6 mb-8">
+                            <div class="flex flex-col gap-2 max-w-2xl">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary">Case No. 2025-Ga-10293</span>
+                                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">민사 제13부</span>
+                                </div>
+                                <h1 class="text-3xl md:text-4xl font-black leading-tight tracking-tight">소송 전략 대시보드: 광주시 토지 소송</h1>
+                                <p class="text-[#4c619a] dark:text-gray-400 text-base">사건 타임라인 및 주요 쟁점 분석을 통한 승소 전략 수립</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button class="flex items-center gap-2 h-10 px-4 rounded-lg border border-[#e7eaf3] dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-bold shadow-sm">
+                                    <span class="material-symbols-outlined text-[18px]">download</span>
+                                    <span>보고서 PDF</span>
+                                </button>
+                                <button class="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-blue-700 text-white transition-colors text-sm font-bold shadow-md shadow-blue-500/20">
+                                    <span class="material-symbols-outlined text-[18px]">add</span>
+                                    <span>새 이벤트 추가</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Dashboard Layout Grid */}
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                            {/* Left Column: Stats & Summary Sticky */}
+                            <div class="lg:col-span-4 space-y-6">
+                                {/* Ownership Card */}
+                                <div class="bg-white dark:bg-[#151a2d] rounded-xl p-6 shadow-sm border border-[#e7eaf3] dark:border-gray-800">
+                                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary">pie_chart</span>
+                                        지분 소유 현황
+                                    </h3>
+                                    <div class="flex gap-4">
+                                        <div class="flex-1 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 font-medium mb-1">원고 (Plaintiff)</p>
+                                            <p class="text-3xl font-black text-primary">1/6</p>
+                                            <p class="text-xs text-blue-600/70 dark:text-blue-400 mt-1">상속 지분</p>
+                                        </div>
+                                        <div class="flex-1 p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 font-medium mb-1">광주시 (City)</p>
+                                            <p class="text-3xl font-black text-gray-800 dark:text-white">5/6</p>
+                                            <p class="text-xs text-gray-500 mt-1">공공 매수</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-gray-500">다음 변론 기일</span>
+                                            <span class="font-bold text-gray-900 dark:text-white">2025. 12. 15 (예정)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Map Preview (Conceptual) */}
+                                <div class="bg-white dark:bg-[#151a2d] rounded-xl overflow-hidden shadow-sm border border-[#e7eaf3] dark:border-gray-800 group cursor-pointer">
+                                    <div class="h-40 bg-gray-200 relative">
+                                        <div class="absolute inset-0 bg-cover bg-center opacity-80 group-hover:scale-105 transition-transform duration-500" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDmOErdqZjh0ZFyV3CTQuxxvZKJiCtGGfZf-0ztHnC4C1Z0ByA25JeVQj05ITfz6gV3qh4xBa5JZqoN0IjIjV9_79pOdceXFf9H9FV5dhHF_154ObrZVRB5akcyakCkStSMlYvTzIff_-QiqhtbluYfaCpR-Bu1FK4sPv6q-m0sBGfx7BIUL-p4YHdpS-_d6o933-aFvLvGyukYL7DhJ2ifwoc9s57IqsrtlZxJLewfAOYjOMBCfaT1qXDXtZepLWS18GYuPKFsrDce")'}}>
+                                        </div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                                            <p class="text-white font-bold text-sm flex items-center gap-1">
+                                                <span class="material-symbols-outlined text-[16px]">map</span>
+                                                현장 지도 보기
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">광주시 광산구 송정동 123-4 외 2필지</p>
+                                    </div>
+                                </div>
+
+                                {/* Navigate to Strategy Map Button */}
+                                <Link to="/strategy" className="block w-full">
+                                    <div class="bg-gradient-to-r from-primary to-blue-600 rounded-xl p-5 shadow-lg text-white hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h3 class="font-bold text-lg">전략 맵 바로가기</h3>
+                                            <span class="material-symbols-outlined">arrow_forward</span>
+                                        </div>
+                                        <p class="text-blue-100 text-sm">법적 삼단논법 및 쟁점 분석 보기</p>
+                                    </div>
+                                </Link>
+
+                            </div>
+                            
+                            {/* Right Column: Interactive Timeline */}
+                            <div class="lg:col-span-8">
+                                {/* Timeline Filters */}
+                                <div class="bg-white dark:bg-[#151a2d] p-2 rounded-xl border border-[#e7eaf3] dark:border-gray-800 shadow-sm mb-6 inline-flex flex-wrap gap-2 sticky top-20 z-40 mx-auto lg:mx-0">
+                                    <button class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white text-sm font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[16px]">select_all</span>
+                                        전체 보기
+                                    </button>
+                                    <button class="px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-100 dark:border-red-800 text-sm font-medium hover:bg-red-100 transition-colors flex items-center gap-2">
+                                        <span class="size-2 rounded-full bg-red-500"></span>
+                                        부정적 요인
+                                    </button>
+                                    <button class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800 text-sm font-medium hover:bg-blue-100 transition-colors flex items-center gap-2">
+                                        <span class="size-2 rounded-full bg-blue-600"></span>
+                                        긍정적 요인
+                                    </button>
+                                    <button class="px-3 py-1.5 rounded-lg bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-100 dark:border-green-800 text-sm font-medium hover:bg-green-100 transition-colors flex items-center gap-2">
+                                        <span class="size-2 rounded-full bg-green-500"></span>
+                                        현재 진행
+                                    </button>
+                                </div>
+                                {/* Timeline Container */}
+                                <div class="relative pl-4 md:pl-8">
+                                    {/* Vertical Spine Line */}
+                                    <div class="absolute left-[39px] md:left-[55px] top-4 bottom-0 w-[2px] bg-gray-200 dark:bg-gray-700"></div>
+                                    <div class="flex flex-col gap-8 pb-12">
+                                        {/* Event 1: Neutral */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 group">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-gray-500">1982.03</span>
+                                            </div>
+                                            <div class="absolute left-[31px] md:left-[47px] top-1.5 z-10 bg-background-light dark:bg-background-dark py-1">
+                                                <div class="size-4 rounded-full border-2 border-gray-400 bg-white dark:bg-gray-800"></div>
+                                            </div>
+                                            <div class="bg-white dark:bg-[#151a2d] rounded-lg p-5 border border-gray-200 dark:border-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                                                <div class="flex justify-between items-start mb-2">
+                                                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">선친 토지 취득</h4>
+                                                    <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 text-xs rounded font-medium">배경 사실</span>
+                                                </div>
+                                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                                                    선친께서 매매를 원인으로 소유권 이전 등기 경료. 당시 공부상 지목은 '대'였음.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {/* Event 2: Negative (Red) */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 group">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-red-600 dark:text-red-400">1983.04</span>
+                                            </div>
+                                            <div class="absolute left-[27px] md:left-[43px] top-0 z-10 bg-background-light dark:bg-background-dark py-1">
+                                                <div class="size-6 rounded-full bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 flex items-center justify-center border border-red-200 dark:border-red-800 shadow-sm">
+                                                    <span class="material-symbols-outlined text-[16px]">warning</span>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white dark:bg-[#151a2d] rounded-lg p-5 border border-red-200 dark:border-red-900/50 shadow-sm hover:shadow-red-100 dark:hover:shadow-none transition-shadow cursor-pointer relative overflow-hidden">
+                                                <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+                                                <div class="flex justify-between items-start mb-2">
+                                                    <h4 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                                        지목 변경 '대' → '도로'
+                                                    </h4>
+                                                    <span class="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs rounded font-medium">행정 처분</span>
+                                                </div>
+                                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-3">
+                                                    도시계획사업의 일환으로 행정청 직권 지목 변경. 원고 측 동의 없는 일방적 조치로, 향후 부당이득반환 청구의 주요 쟁점이 됨.
+                                                </p>
+                                                <div class="flex items-center gap-2 text-xs text-red-600 dark:text-red-400 font-medium bg-red-50 dark:bg-red-900/10 p-2 rounded">
+                                                    <span class="material-symbols-outlined text-[14px]">info</span>
+                                                    <span>재산권 침해 소지 다분함</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {/* Event 3: Neutral */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 group">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-gray-500">2003.11</span>
+                                            </div>
+                                            <div class="absolute left-[27px] md:left-[43px] top-0 z-10 bg-background-light dark:bg-background-dark py-1">
+                                                <div class="size-6 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 flex items-center justify-center border border-gray-200 dark:border-gray-700">
+                                                    <span class="material-symbols-outlined text-[16px]">gavel</span>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white dark:bg-[#151a2d] rounded-lg p-5 border border-gray-200 dark:border-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                                                <div class="flex justify-between items-start mb-2">
+                                                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">1심 판결 및 화해 권고</h4>
+                                                    <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 text-xs rounded font-medium">법원 결정</span>
+                                                </div>
+                                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                                                    원고의 권리 주장이 일부 인용되었으나, 재판부의 화해 권고로 종결. 당시 보상금 산정에 대한 이견 존재.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {/* Event 4: Positive (Blue) - CRITICAL */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 group">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-primary">2004.03.12</span>
+                                            </div>
+                                            <div class="absolute left-[23px] md:left-[39px] top-0 z-10 bg-background-light dark:bg-background-dark py-1 px-1">
+                                                <div class="size-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg shadow-blue-500/30 ring-4 ring-blue-50 dark:ring-blue-900/30">
+                                                    <span class="material-symbols-outlined text-[20px]">star</span>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white dark:bg-[#151a2d] rounded-xl p-6 border-2 border-primary/20 shadow-lg shadow-blue-100 dark:shadow-blue-900/10 cursor-pointer relative overflow-hidden group-hover:border-primary transition-colors">
+                                                <div class="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg">
+                                                    KEY EVIDENCE
+                                                </div>
+                                                <div class="flex justify-between items-start mb-3">
+                                                    <h4 class="text-xl font-black text-gray-900 dark:text-white">광주시, 타 공유자 지분 5/6 매수</h4>
+                                                </div>
+                                                <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-4">
+                                                    광주시가 동일 필지의 타 공유자 지분(5/6)을 매수함. 이는 해당 토지가 공공 목적(도로)으로 사용되고 있음을 시인하고, 보상의 필요성을 인지했음을 입증하는 <span class="font-bold text-primary underline decoration-primary/30 decoration-2 underline-offset-2">결정적 증거</span>입니다.
+                                                </p>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-50 dark:bg-blue-900/20 text-primary text-xs font-bold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors">
+                                                        <span class="material-symbols-outlined text-[14px]">description</span>
+                                                        매매계약서 사본 확인
+                                                    </button>
+                                                    <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                                        <span class="material-symbols-outlined text-[14px]">sticky_note_2</span>
+                                                        전략 메모 (3)
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {/* Event 5: Active (Green) */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 group">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-green-600 dark:text-green-400">2025.11</span>
+                                            </div>
+                                            <div class="absolute left-[27px] md:left-[43px] top-0 z-10 bg-background-light dark:bg-background-dark py-1">
+                                                <div class="size-6 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg shadow-green-500/30 animate-pulse">
+                                                    <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white dark:bg-[#151a2d] rounded-lg p-5 border border-green-200 dark:border-green-800 shadow-md hover:shadow-lg transition-shadow cursor-pointer relative">
+                                                <div class="absolute top-0 left-0 w-1 h-full bg-green-500"></div>
+                                                <div class="flex justify-between items-start mb-2">
+                                                    <h4 class="text-lg font-bold text-gray-900 dark:text-white">원고 상속 등기 및 권리 행사 시작</h4>
+                                                    <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded font-medium">현재 진행 중</span>
+                                                </div>
+                                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
+                                                    상속 원인 소유권 이전 등기 완료. 부당이득반환 청구 소장 접수 완료. 현재 피고(광주시) 답변서 대기 중.
+                                                </p>
+                                                <div class="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2 mb-1">
+                                                    <div class="bg-green-500 h-2 rounded-full" style={{width: '25%'}}></div>
+                                                </div>
+                                                <p class="text-xs text-right text-gray-500 mt-1">소송 진행률 25%</p>
+                                            </div>
+                                        </div>
+                                        {/* Future Placeholder */}
+                                        <div class="relative grid grid-cols-[80px_1fr] md:grid-cols-[110px_1fr] gap-4 md:gap-8 opacity-50">
+                                            <div class="flex flex-col items-end pt-1">
+                                                <span class="text-sm font-bold text-gray-400">Next</span>
+                                            </div>
+                                            <div class="absolute left-[31px] md:left-[47px] top-1.5 z-10 bg-background-light dark:bg-background-dark py-1">
+                                                <div class="size-4 rounded-full border-2 border-dashed border-gray-400 bg-transparent"></div>
+                                            </div>
+                                            <div class="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 flex items-center justify-center text-gray-400 text-sm">
+                                                예상 판결 시점: 2026년 상반기
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        // --- Screen 2: Strategy Map ---
+
+        const StrategyPage = () => {
+            return (
+                <div className="fade-in">
+                    <main class="flex-1 flex flex-col items-center py-6 px-4 md:px-10 w-full max-w-7xl mx-auto">
+                        {/* Breadcrumbs */}
+                        <div class="w-full mb-4">
+                            <div class="flex flex-wrap gap-2 text-sm text-[#4c619a] dark:text-gray-400">
+                                <Link to="/" class="hover:underline">Home</Link>
+                                <span>/</span>
+                                <Link to="/" class="hover:underline">Case #2024-102</Link>
+                                <span>/</span>
+                                <span class="font-semibold text-primary dark:text-blue-400">Strategy Map</span>
+                            </div>
+                        </div>
+                        {/* Page Heading */}
+                        <div class="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10 pb-6 border-b border-[#e7eaf3] dark:border-gray-800">
+                            <div class="flex flex-col gap-2">
+                                <h1 class="text-3xl font-bold text-[#0d111b] dark:text-white">소송 전략 맵: 공유물분할 청구 소송</h1>
+                                <p class="text-[#4c619a] dark:text-gray-400 text-base">사건번호 2024가단12345 (원고: 홍길동 vs 피고: 광주광역시)</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button class="flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-white dark:bg-[#1a202c] border border-[#e7eaf3] dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium shadow-sm">
+                                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                                    <span>전략 수정</span>
+                                </button>
+                                <button class="flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary text-white hover:bg-blue-700 transition-colors text-sm font-medium shadow-sm">
+                                    <span class="material-symbols-outlined text-[20px]">download</span>
+                                    <span>PDF 내보내기</span>
+                                </button>
+                            </div>
+                        </div>
+                        {/* Legal Syllogism Flowchart Section */}
+                        <section class="w-full max-w-3xl flex flex-col items-center gap-2 mb-16">
+                            <div class="w-full flex items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined text-primary">account_tree</span>
+                                <h3 class="text-lg font-bold">법적 삼단논법 (Legal Syllogism)</h3>
+                            </div>
+                            {/* Major Premise (Top) */}
+                            <div class="w-full bg-white dark:bg-[#1a202c] rounded-xl shadow-sm border border-[#e7eaf3] dark:border-gray-700 p-6 relative group hover:border-primary/50 transition-colors">
+                                <div class="absolute top-0 left-0 w-1.5 h-full bg-gray-300 rounded-l-xl"></div>
+                                <div class="pl-4 flex gap-5 items-start">
+                                    <div class="size-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0 text-primary">
+                                        <span class="material-symbols-outlined text-2xl">gavel</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <span class="px-2.5 py-1 rounded bg-gray-100 dark:bg-gray-800 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">대전제</span>
+                                            <h4 class="font-bold text-lg text-[#0d111b] dark:text-white">공유물분할 판례 (대법원 2004다30583)</h4>
+                                        </div>
+                                        <p class="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                                            "현물분할이 불가능하거나 현저히 곤란할 경우, <strong class="text-primary font-semibold">전면적 가격배상</strong>에 의한 공유물분할이 허용된다."
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {/* Arrow Down */}
+                            <div class="h-12 flex items-center justify-center text-gray-300 dark:text-gray-600">
+                                <span class="material-symbols-outlined text-4xl">arrow_downward</span>
+                            </div>
+                            {/* Minor Premise (Middle) */}
+                            <div class="w-full bg-white dark:bg-[#1a202c] rounded-xl shadow-sm border border-[#e7eaf3] dark:border-gray-700 p-6 relative group hover:border-primary/50 transition-colors">
+                                <div class="absolute top-0 left-0 w-1.5 h-full bg-gray-300 rounded-l-xl"></div>
+                                <div class="pl-4 flex gap-5 items-start">
+                                    <div class="size-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0 text-primary">
+                                        <span class="material-symbols-outlined text-2xl">map</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <span class="px-2.5 py-1 rounded bg-gray-100 dark:bg-gray-800 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">소전제</span>
+                                            <h4 class="font-bold text-lg text-[#0d111b] dark:text-white">이 사건의 특수성</h4>
+                                        </div>
+                                        <p class="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                                            피고(광주시)가 이미 토지의 5/6 지분을 매수하여 <strong class="text-[#0d111b] dark:text-white font-medium">도시계획시설(도로)로 사용 중</strong>이며, 원고의 잔여 지분은 독립적 사용이 불가능하다.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {/* Arrow Down */}
+                            <div class="h-12 flex items-center justify-center text-gray-300 dark:text-gray-600">
+                                <span class="material-symbols-outlined text-4xl">arrow_downward</span>
+                            </div>
+                            {/* Conclusion (Bottom) - Highlighted */}
+                            <div class="w-full bg-blue-50/50 dark:bg-blue-900/10 rounded-xl shadow-md border-2 border-primary p-6 relative overflow-hidden">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                                    <span class="material-symbols-outlined text-9xl text-primary">verified</span>
+                                </div>
+                                <div class="flex gap-5 items-center relative z-10">
+                                    <div class="size-14 rounded-full bg-primary flex items-center justify-center shrink-0 text-white shadow-lg shadow-blue-500/30">
+                                        <span class="material-symbols-outlined text-3xl">check</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <span class="px-2.5 py-1 rounded bg-primary text-white text-xs font-bold uppercase tracking-wider">결론</span>
+                                            <h4 class="font-bold text-xl text-primary dark:text-blue-400">전면적 가격배상 판결</h4>
+                                        </div>
+                                        <p class="text-lg text-[#0d111b] dark:text-white font-medium">
+                                            "피고는 원고의 지분(1/6)을 <span class="underline decoration-primary decoration-2 underline-offset-4">시가 감정 금액으로 매수하라.</span>"
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        {/* Argument Comparison Section */}
+                        <section class="w-full border-t border-[#e7eaf3] dark:border-gray-800 pt-10">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">compare_arrows</span>
+                                    <h3 class="text-xl font-bold">주요 쟁점 분석</h3>
+                                </div>
+                                <span class="text-sm font-medium text-gray-500 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">쟁점: 배타적 사용수익권 포기 여부</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Defendant Card */}
+                                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-l-4 border-[#e7eaf3] border-l-red-400 dark:border-gray-700 shadow-sm p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center gap-2">
+                                            <div class="size-8 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-500">
+                                                <span class="material-symbols-outlined text-lg">gavel</span>
+                                            </div>
+                                            <h4 class="font-bold text-lg">피고 주장 (광주광역시)</h4>
+                                        </div>
+                                        <span class="text-xs font-bold text-red-500 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded">방어 논리</span>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                                            "원고는 과거 해당 토지가 도로로 지정될 당시, 이에 대해 이의를 제기하지 않음으로써 암묵적으로 <span class="font-semibold text-[#0d111b] dark:text-white">배타적 사용수익권을 포기</span>하였다."
+                                        </p>
+                                        <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded text-sm text-gray-500 dark:text-gray-400 border border-gray-100 dark:border-gray-700">
+                                            근거: 대법원 2019. 1. 24. 선고 2016다264556 판결 참조
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Plaintiff Card */}
+                                <div class="bg-white dark:bg-[#1a202c] rounded-xl border border-l-4 border-[#e7eaf3] border-l-primary dark:border-gray-700 shadow-sm p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center gap-2">
+                                            <div class="size-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary">
+                                                <span class="material-symbols-outlined text-lg">shield</span>
+                                            </div>
+                                            <h4 class="font-bold text-lg">원고 반박 (전략)</h4>
+                                        </div>
+                                        <span class="text-xs font-bold text-primary bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">핵심 반박</span>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                                            "2004년 피고가 토지 지분의 대부분을 매수한 행위는 사용수익권이 살아있음을 전제로 한 것이다. 따라서 이제 와서 포기 주장을 하는 것은 <span class="font-semibold text-[#0d111b] dark:text-white">금반언의 원칙에 위배되며 모순</span>된다."
+                                        </p>
+                                        <div class="flex gap-2 mt-2">
+                                            <span class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-1 rounded border border-blue-100 dark:border-blue-800">
+                                                <span class="material-symbols-outlined text-[14px]">link</span> 증거자료: 2004년 매매계약서
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Header />
+                    <Routes>
+                        <Route path="/" element={<DashboardPage />} />
+                        <Route path="/strategy" element={<StrategyPage />} />
+                    </Routes>
+                    <Footer />
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

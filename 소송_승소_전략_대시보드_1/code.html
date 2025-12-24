@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Litigation Strategy Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1e3b8a",
+                        "primary-dark": "#152a61",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121620",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e2330",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "Noto Sans KR", "sans-serif"],
+                        "sans": ["Public Sans", "Noto Sans KR", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-100 overflow-hidden">
+<div class="flex h-screen w-full overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-64 bg-primary dark:bg-primary-dark flex flex-col shrink-0 transition-all duration-300">
+<div class="p-6 flex items-center gap-3">
+<div class="size-10 rounded-full bg-white/10 flex items-center justify-center text-white">
+<span class="material-symbols-outlined">gavel</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-white text-base font-bold leading-tight">Law Firm A</h1>
+<p class="text-blue-200 text-xs font-normal">Senior Partner</p>
+</div>
+</div>
+<nav class="flex-1 overflow-y-auto px-4 py-2 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg bg-white/15 text-white shadow-sm ring-1 ring-white/5" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-blue-100 hover:bg-white/10 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">folder_open</span>
+<span class="text-sm font-medium">Case Files</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-blue-100 hover:bg-white/10 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+<span class="text-sm font-medium">Timeline</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-blue-100 hover:bg-white/10 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span class="text-sm font-medium">Evidence Library</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-blue-100 hover:bg-white/10 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-white/10">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg text-blue-100 hover:bg-white/10 hover:text-white cursor-pointer transition-colors">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-sm font-medium">Sign Out</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex flex-col flex-1 h-full min-w-0 overflow-hidden bg-background-light dark:bg-background-dark">
+<!-- Top Header -->
+<header class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 bg-surface-light dark:bg-surface-dark px-8 py-4 shrink-0 z-10">
+<div class="flex items-center gap-4 text-slate-900 dark:text-white">
+<h2 class="text-lg font-bold leading-tight tracking-tight">Litigation Dashboard ver1.3</h2>
+<span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-primary dark:bg-primary/20 dark:text-blue-300 border border-blue-100 dark:border-primary/30">CONFIDENTIAL</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative hidden md:block">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</span>
+<input class="w-64 rounded-lg border-0 bg-slate-100 dark:bg-slate-800 py-2 pl-10 pr-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:ring-2 focus:ring-primary focus:bg-white dark:focus:bg-slate-800 transition-all" placeholder="Search case files..." type="text"/>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors relative">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2 right-2 size-2 bg-red-500 rounded-full border-2 border-white dark:border-surface-dark"></span>
+</button>
+<button class="flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined text-[22px]">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Scrollable Content Area -->
+<main class="flex-1 overflow-y-auto p-8 scroll-smooth">
+<div class="max-w-[1200px] mx-auto flex flex-col gap-8 pb-10">
+<!-- Page Heading -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Case #2023-CIV-8921</span>
+</div>
+<h1 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                            소송 승소 전략 대시보드
+                        </h1>
+<p class="text-slate-500 dark:text-slate-400 text-lg">
+                            Litigation Strategy for Property Lawsuit against Municipality
+                        </p>
+</div>
+<!-- Summary Cards (KPIs) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1: Land -->
+<div class="group flex flex-col gap-3 rounded-xl p-6 bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase tracking-wide">Disputed Property</p>
+<div class="text-primary dark:text-blue-400 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+<span class="material-symbols-outlined text-[24px]">map</span>
+</div>
+</div>
+<div class="mt-2">
+<p class="text-slate-900 dark:text-white text-xl font-bold leading-tight">Gwangju-si, Buk-gu</p>
+<p class="text-slate-500 dark:text-slate-400 text-base font-normal mt-1">(1,200m² Land Parcel)</p>
+</div>
+<!-- Mini Map Visualization Placeholder -->
+<div class="h-24 w-full mt-2 rounded-lg bg-cover bg-center opacity-80" data-alt="Satellite map view of Gwangju-si Buk-gu disputed land area" data-location="Gwangju-si, Buk-gu Map" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC8bIkME8jsv0-VT8MUU7B2Ls_7S9InR2YDEEdmZIU8XqhZlY4rHBINmXkisFHSafOiz1DMQOXL9zEvNQH__P2lPnju-znhMFOAitoa7JSQVb12Hb0AXAaTOrLVnVIty8lZ9J1nKBy68Wp1HMXYLmQpYB7nAUmeG1kuf0dkPqy6xcYmj5zBZ_wklJSAKmL-iw8OdOojeXZD24les5IZmRutILgMMsFvH9P-YKpVcvaZtttiK7STF3SF-iCfMYUDcXuveBs7eP7FULBM');"></div>
+</div>
+<!-- Card 2: Goal -->
+<div class="group flex flex-col gap-3 rounded-xl p-6 bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase tracking-wide">Strategic Goal</p>
+<div class="text-primary dark:text-blue-400 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+<span class="material-symbols-outlined text-[24px]">flag</span>
+</div>
+</div>
+<div class="mt-2 flex-1 flex flex-col justify-center">
+<p class="text-slate-900 dark:text-white text-2xl font-bold leading-tight">Full Title Acquisition</p>
+<div class="flex items-center gap-2 mt-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                                        High Probability
+                                    </span>
+</div>
+</div>
+</div>
+<!-- Card 3: Critical Evidence -->
+<div class="group flex flex-col gap-3 rounded-xl p-6 bg-surface-light dark:bg-surface-dark border-l-4 border-l-primary border-y border-r border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all relative overflow-hidden">
+<!-- Background pattern hint -->
+<div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<p class="text-primary dark:text-blue-300 text-sm font-bold uppercase tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">priority_high</span> Critical Evidence
+                                </p>
+</div>
+<div class="mt-2 relative z-10">
+<p class="text-primary dark:text-blue-400 text-3xl font-extrabold leading-tight tracking-tight">2004.03.12</p>
+<p class="text-slate-700 dark:text-slate-300 text-lg font-medium mt-1">광주시 타 지분 매수</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm mt-3 leading-relaxed">
+                                    Precedent confirms municipality acknowledged private ownership on this date.
+                                </p>
+</div>
+</div>
+</div>
+<!-- Progress Tracker (Stepper) -->
+<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-surface-light dark:bg-surface-dark p-6 shadow-sm">
+<div class="mb-6 flex items-center justify-between">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Litigation Phase Tracker</h3>
+<button class="text-sm text-primary dark:text-blue-400 font-medium hover:underline">View Timeline Details</button>
+</div>
+<div class="relative px-4 md:px-12 py-4">
+<!-- Connecting Line -->
+<div class="absolute top-1/2 left-0 w-full -translate-y-1/2 px-12 md:px-20 hidden md:block">
+<div class="h-1 w-full bg-slate-100 dark:bg-slate-700 rounded-full"></div>
+<!-- Progress fill -->
+<div class="absolute top-0 left-12 md:left-20 h-1 bg-primary dark:bg-blue-500 rounded-full" style="width: 50%;"></div>
+</div>
+<div class="relative flex flex-col md:flex-row justify-between gap-8 md:gap-0">
+<!-- Step 1 -->
+<div class="flex md:flex-col items-center gap-4 md:gap-3 group z-10">
+<div class="flex items-center justify-center size-10 md:size-12 rounded-full bg-primary text-white ring-4 ring-white dark:ring-surface-dark shadow-md">
+<span class="material-symbols-outlined">check</span>
+</div>
+<div class="md:text-center">
+<p class="text-sm font-bold text-slate-900 dark:text-white">Phase 1: Filing</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">소장 접수 (Completed)</p>
+</div>
+</div>
+<!-- Step 2 (Active) -->
+<div class="flex md:flex-col items-center gap-4 md:gap-3 group z-10">
+<div class="flex items-center justify-center size-10 md:size-12 rounded-full bg-white dark:bg-surface-dark border-4 border-primary text-primary dark:text-blue-400 ring-4 ring-white dark:ring-surface-dark shadow-lg scale-110">
+<span class="material-symbols-outlined animate-pulse">gavel</span>
+</div>
+<div class="md:text-center">
+<p class="text-sm font-bold text-primary dark:text-blue-400">Phase 2: Evidence</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">증거 제출 (In Progress)</p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="flex md:flex-col items-center gap-4 md:gap-3 group z-10">
+<div class="flex items-center justify-center size-10 md:size-12 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 text-slate-400 ring-4 ring-white dark:ring-surface-dark">
+<span class="text-sm font-bold">3</span>
+</div>
+<div class="md:text-center">
+<p class="text-sm font-medium text-slate-500 dark:text-slate-500">Phase 3: Judgment</p>
+<p class="text-xs text-slate-400 dark:text-slate-600">판결 선고 (Pending)</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Lower Section: Recent Activity & Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Left: Recent Evidence Feed -->
+<div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-surface-light dark:bg-surface-dark p-6 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Recent Case Activity</h3>
+<button class="flex items-center gap-1 text-sm font-bold text-primary dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-primary/20 px-3 py-1.5 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-[18px]">add</span> Add Note
+                                </button>
+</div>
+<div class="flex flex-col">
+<!-- Item 1 -->
+<div class="flex gap-4 border-b border-slate-100 dark:border-slate-700/50 py-4 last:border-0 last:pb-0">
+<div class="mt-1 flex items-center justify-center size-10 rounded-full bg-blue-50 dark:bg-blue-900/20 text-primary dark:text-blue-400 shrink-0">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+</div>
+<div class="flex flex-col flex-1">
+<div class="flex justify-between items-start">
+<p class="text-sm font-bold text-slate-900 dark:text-white">New Evidence Uploaded</p>
+<span class="text-xs text-slate-400">2 hrs ago</span>
+</div>
+<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Land survey report (2004) uploaded by Associate Kim.</p>
+<div class="mt-2 flex gap-2">
+<span class="inline-flex items-center px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+<span class="material-symbols-outlined text-[14px] mr-1">picture_as_pdf</span> survey_report_v2.pdf
+                                            </span>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex gap-4 border-b border-slate-100 dark:border-slate-700/50 py-4 last:border-0 last:pb-0">
+<div class="mt-1 flex items-center justify-center size-10 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 shrink-0">
+<span class="material-symbols-outlined text-[20px]">sticky_note_2</span>
+</div>
+<div class="flex flex-col flex-1">
+<div class="flex justify-between items-start">
+<p class="text-sm font-bold text-slate-900 dark:text-white">Strategy Note Added</p>
+<span class="text-xs text-slate-400">Yesterday</span>
+</div>
+<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Reviewing the acquisition date discrepancy. Need to cross-reference with city archives.</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex gap-4 py-4 last:border-0 last:pb-0">
+<div class="mt-1 flex items-center justify-center size-10 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 shrink-0">
+<span class="material-symbols-outlined text-[20px]">event</span>
+</div>
+<div class="flex flex-col flex-1">
+<div class="flex justify-between items-start">
+<p class="text-sm font-bold text-slate-900 dark:text-white">Hearing Scheduled</p>
+<span class="text-xs text-slate-400">2 days ago</span>
+</div>
+<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Next hearing confirmed for Oct 24th at Gwangju District Court.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Quick Actions / Team -->
+<div class="flex flex-col gap-6">
+<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-surface-light dark:bg-surface-dark p-6 shadow-sm">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Assigned Team</h3>
+<div class="flex -space-x-2 overflow-hidden mb-4">
+<div class="inline-block size-10 rounded-full ring-2 ring-white dark:ring-surface-dark bg-cover bg-center" data-alt="Portrait of lead attorney" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7X7cI6QLhljAX4cosvS0UQTYIKoQXwrSrwkHVRNXSh2YhQVkkkCP7V61cgHHqtosVkbCrfJ8t-pgllVwjL8M8x3G9qg4fF4eRCBALyti2Mt64PeCgMrxdP29L-ud8GEqj9LLrqDWKoJqVaXmXg2OybCfezpLPvN8K4F9ijM6bYm3neB4YElwvOJr_-LiB1-TRcAZpH0FCWwA77HQbKEe3D4rErFfoshyq_0275_L7PmtGjdlzyO_J7_EatqOPClhFJvKA6TWlmpEr');"></div>
+<div class="inline-block size-10 rounded-full ring-2 ring-white dark:ring-surface-dark bg-cover bg-center" data-alt="Portrait of associate lawyer" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDcjVFB5-zLq-1rRghIOXaKVunYxSMFCM1wAMxmwR6V1spNbSXCAAMRboTnZkteuRjaQu9eBPR8fZBiAQ4QlJ6bG6BlSFeJhepC1vM_e_kWUmdSk3EutPzacpOr8jWOvi_CaG83W3p5RkaBrmoUY1ID4HL_DeNJY7REfn-q0d-wQSmE4ZRZ-yF3RU6tI8uPuyqYyPsbQlKgbALrYdeaxf4iP7jLr_bRdFyKez-ZxfBRMdTM0peIyKqugNj1_V8Kgfr1saun3MNAAhsR');"></div>
+<div class="inline-block size-10 rounded-full ring-2 ring-white dark:ring-surface-dark bg-cover bg-center" data-alt="Portrait of paralegal" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDsUKh9ykCp1btIVivXOvIMwZ0W38u7By9zx_QaFt6ybBMryqDjm5KQQ4UO0E2V5AsbwbL0HuAGlrHIty7yzXCiGYYfHNNlGcXoxUriqSQuA6TFshcXxmkifVytH9C1Hk_jn0iXfZNTCRwGINwYMIifSoT919t12Ittkv5Q0ZXSL2R9kZCVrCLRtgq3aOq6Hadj5k-vz48gwcaipg-hOSXya-zOFDulDtTWKAe60PnL53y9-BTDKOPn2Bf_hJtKRWFKRjW96BwLeP_s');"></div>
+<div class="flex items-center justify-center size-10 rounded-full ring-2 ring-white dark:ring-surface-dark bg-slate-100 dark:bg-slate-700 text-xs font-medium text-slate-500 dark:text-slate-300">
+                                        +2
+                                    </div>
+</div>
+<button class="w-full py-2 px-4 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                                    Manage Team
+                                </button>
+</div>
+<div class="rounded-xl bg-gradient-to-br from-primary to-primary-dark p-6 text-white shadow-md relative overflow-hidden">
+<div class="relative z-10">
+<h3 class="text-lg font-bold mb-2">Generate Report</h3>
+<p class="text-blue-100 text-sm mb-4">Export current strategy analysis and evidence summary.</p>
+<button class="w-full py-2 px-4 rounded-lg bg-white text-primary text-sm font-bold hover:bg-blue-50 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">download</span> Export PDF
+                                    </button>
+</div>
+<!-- Decorative circle -->
+<div class="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</body></html>

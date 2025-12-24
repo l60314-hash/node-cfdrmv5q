@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Valuation Simulator - Litigation Strategy</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;900&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#1e3b8a",
+              "primary-dark": "#152a65",
+              "background-light": "#f6f6f8",
+              "background-dark": "#121620",
+              "surface-light": "#ffffff",
+              "surface-dark": "#1a202c",
+            },
+            fontFamily: {
+              "display": ["Public Sans", "Noto Sans KR", "sans-serif"],
+              "body": ["Public Sans", "Noto Sans KR", "sans-serif"],
+            },
+            borderRadius: {"DEFAULT": "0.375rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Public Sans', 'Noto Sans KR', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#0f121a] dark:text-gray-100 flex min-h-screen overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-64 bg-surface-light dark:bg-surface-dark border-r border-gray-200 dark:border-gray-800 flex flex-col hidden md:flex z-10 shadow-sm shrink-0">
+<div class="p-6 border-b border-gray-100 dark:border-gray-800">
+<h1 class="text-primary dark:text-blue-400 text-lg font-bold leading-tight">Litigation Strategy</h1>
+<p class="text-gray-500 dark:text-gray-400 text-xs font-normal">Property Lawsuit Dashboard</p>
+</div>
+<nav class="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group" href="#">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-primary dark:text-gray-400 dark:group-hover:text-blue-400">dashboard</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium text-sm group-hover:text-primary dark:group-hover:text-blue-400">Case Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group" href="#">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-primary dark:text-gray-400 dark:group-hover:text-blue-400">map</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium text-sm group-hover:text-primary dark:group-hover:text-blue-400">Map View</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 dark:bg-blue-900/30 text-primary dark:text-blue-400" href="#">
+<span class="material-symbols-outlined fill-current">calculate</span>
+<span class="font-bold text-sm">Valuation Simulator</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group" href="#">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-primary dark:text-gray-400 dark:group-hover:text-blue-400">gavel</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium text-sm group-hover:text-primary dark:group-hover:text-blue-400">Legal Precedents</span>
+</a>
+<div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+<p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Documents</p>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group" href="#">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-primary dark:text-gray-400">folder_open</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium text-sm group-hover:text-primary">Evidence Files</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group" href="#">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-primary dark:text-gray-400">history</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium text-sm group-hover:text-primary">Draft History</span>
+</a>
+</div>
+</nav>
+<div class="p-4 border-t border-gray-100 dark:border-gray-800">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">JD</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-gray-900 dark:text-white">John Doe</span>
+<span class="text-[10px] text-gray-500">Lead Attorney</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+<!-- Header -->
+<header class="h-16 bg-surface-light dark:bg-surface-dark border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-8 shrink-0">
+<!-- Breadcrumbs -->
+<div class="flex items-center gap-2 text-sm">
+<a class="text-gray-500 hover:text-primary dark:text-gray-400 transition-colors" href="#">Cases</a>
+<span class="text-gray-300 dark:text-gray-600">/</span>
+<a class="text-gray-500 hover:text-primary dark:text-gray-400 transition-colors" href="#">Yongsan-gu Dispute</a>
+<span class="text-gray-300 dark:text-gray-600">/</span>
+<span class="text-primary font-medium dark:text-blue-400">Valuation</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors">
+<span class="material-symbols-outlined text-xl">help</span>
+<span class="text-sm font-medium">Guide</span>
+</button>
+<div class="h-4 w-px bg-gray-300 dark:bg-gray-700"></div>
+<button class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">share</span>
+                    Export Report
+                </button>
+</div>
+</header>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto p-8 bg-background-light dark:bg-background-dark">
+<div class="max-w-7xl mx-auto space-y-6">
+<!-- Page Title Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-2">가치 평가 시뮬레이터 <span class="text-gray-400 font-normal text-2xl ml-2 block sm:inline sm:ml-2 mt-1 sm:mt-0">(Valuation Simulator)</span></h1>
+<p class="text-gray-500 dark:text-gray-400 max-w-2xl">
+                            Estimate potential compensation and unjust enrichment claims based on land status scenarios. 
+                            Calculations are legally privileged and intended for internal strategy formulation.
+                        </p>
+</div>
+<div class="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 px-4 py-2 rounded-lg border border-blue-100 dark:border-blue-800/50">
+<span class="material-symbols-outlined text-lg">info</span>
+<span class="text-sm font-medium">Last updated: Oct 24, 2023</span>
+</div>
+</div>
+<!-- Main Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
+<!-- Left Column: Inputs -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Fixed Data Card -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+<div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+<h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-gray-400">lock</span>
+                                    Fixed Parameters
+                                </h3>
+<span class="text-xs text-gray-400 font-medium bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded">READ ONLY</span>
+</div>
+<div class="p-6 grid grid-cols-2 gap-6">
+<div>
+<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Total Land Area</p>
+<p class="text-2xl font-black text-gray-900 dark:text-white">8,638 <span class="text-sm font-normal text-gray-500">m²</span></p>
+</div>
+<div>
+<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Plaintiff Share</p>
+<p class="text-2xl font-black text-gray-900 dark:text-white">1/6 <span class="text-sm font-normal text-gray-500">(~16.67%)</span></p>
+</div>
+</div>
+</div>
+<!-- Variable Inputs Card -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden ring-1 ring-primary/5">
+<div class="bg-primary/5 dark:bg-primary/10 px-6 py-4 border-b border-primary/10 dark:border-primary/20">
+<h3 class="font-bold text-primary dark:text-blue-400 flex items-center gap-2">
+<span class="material-symbols-outlined">tune</span>
+                                    Variable Inputs
+                                </h3>
+</div>
+<div class="p-6 space-y-8">
+<!-- Unit Price Input -->
+<div>
+<label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                        Unit Price (KRW/m²)
+                                        <span class="ml-1 text-xs font-normal text-gray-400">Based on 2023 appraisal</span>
+</label>
+<div class="relative rounded-lg shadow-sm">
+<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+<span class="text-gray-500 font-bold">₩</span>
+</div>
+<input class="block w-full rounded-lg border-gray-300 dark:border-gray-700 pl-10 pr-12 py-3.5 text-lg font-semibold focus:border-primary focus:ring-primary dark:bg-gray-900 dark:text-white placeholder-gray-400" id="price" name="price" placeholder="0.00" type="text" value="2,000,000"/>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
+<span class="text-gray-500 sm:text-sm">KRW</span>
+</div>
+</div>
+<div class="mt-2 flex gap-2">
+<button class="text-xs bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-2 py-1 rounded text-gray-600 dark:text-gray-300 transition-colors">+ 5%</button>
+<button class="text-xs bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-2 py-1 rounded text-gray-600 dark:text-gray-300 transition-colors">- 5%</button>
+<button class="text-xs bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-2 py-1 rounded text-gray-600 dark:text-gray-300 transition-colors">Reset</button>
+</div>
+</div>
+<!-- Land Status Toggle -->
+<div>
+<label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
+                                        Land Usage Status Scenario
+                                    </label>
+<div class="grid grid-cols-2 gap-3 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
+<!-- Road Option (Inactive) -->
+<button class="relative flex flex-col items-center justify-center py-3 px-2 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 hover:bg-gray-200/50 dark:hover:bg-gray-700 transition-all border border-transparent">
+<span class="material-symbols-outlined text-2xl mb-1">add_road</span>
+<span class="text-sm font-bold">Road (Low)</span>
+<span class="text-[10px] mt-0.5 opacity-70">Standard Valuation</span>
+</button>
+<!-- Building Site Option (Active) -->
+<button class="relative flex flex-col items-center justify-center py-3 px-2 bg-white dark:bg-gray-700 rounded-md text-primary dark:text-blue-400 shadow-sm border border-gray-200 dark:border-gray-600 transition-all ring-1 ring-primary/10">
+<div class="absolute top-2 right-2 flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</div>
+<span class="material-symbols-outlined text-2xl mb-1">domain</span>
+<span class="text-sm font-bold">Building Site (High)</span>
+<span class="text-[10px] mt-0.5 font-medium bg-primary/10 dark:bg-blue-900/40 px-1.5 rounded text-primary dark:text-blue-300">3x Multiplier</span>
+</button>
+</div>
+<p class="text-xs text-gray-500 mt-2 px-1">
+                                        * "Building Site" assumes the land could be developed, triggering a 3x multiplier on the base valuation.
+                                    </p>
+</div>
+</div>
+</div>
+<!-- Disclaimer -->
+<div class="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-100 dark:border-yellow-900/30 p-4 rounded-lg flex gap-3">
+<span class="material-symbols-outlined text-yellow-600 dark:text-yellow-500 shrink-0">warning</span>
+<p class="text-xs text-yellow-800 dark:text-yellow-200/80 leading-relaxed">
+<strong>Legal Disclaimer:</strong> These figures are estimates for strategic planning only. Actual court-awarded compensation may vary based on judicial discretion and specific appraisal methods.
+                            </p>
+</div>
+</div>
+<!-- Right Column: Results Dashboard -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- Main Result Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Card 1: Total Compensation -->
+<div class="bg-primary dark:bg-primary-dark rounded-xl p-6 text-white shadow-lg shadow-blue-900/20 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-32 bg-white/5 rounded-full -mr-16 -mt-16 blur-2xl group-hover:bg-white/10 transition-all duration-700"></div>
+<div class="relative z-10">
+<div class="flex items-start justify-between mb-4">
+<div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+<span class="material-symbols-outlined text-2xl">payments</span>
+</div>
+<span class="bg-white/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">ESTIMATE</span>
+</div>
+<p class="text-blue-100 text-sm font-medium mb-1">Estimated Compensation</p>
+<h2 class="text-3xl lg:text-4xl font-black tracking-tight mb-2">8,638,000,000</h2>
+<p class="text-blue-200 text-xs font-medium">KRW (Korean Won)</p>
+<div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-blue-100">
+<span>Formula: Area × Share × Price × 3</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Unjust Enrichment -->
+<div class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between mb-4">
+<div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined text-2xl">history_edu</span>
+</div>
+<span class="text-xs font-bold text-gray-400">PAST 5 YEARS</span>
+</div>
+<p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">Unjust Enrichment (Rent)</p>
+<h2 class="text-3xl lg:text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">2,159,500,000</h2>
+<p class="text-gray-400 text-xs font-medium">KRW (Korean Won)</p>
+<div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 text-xs text-green-600 dark:text-green-400 font-bold">
+<span class="material-symbols-outlined text-base">trending_up</span>
+<span>+2.5% Annual Interest Applied</span>
+</div>
+</div>
+</div>
+<!-- Visualization / Comparison -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 flex-1 flex flex-col">
+<div class="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+<h3 class="font-bold text-gray-900 dark:text-white">Scenario Comparison</h3>
+<div class="flex gap-2">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+<span class="text-xs text-gray-500">Road</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-xs text-gray-500">Building Site</span>
+</div>
+</div>
+</div>
+<div class="p-8 flex-1 flex flex-col justify-center">
+<!-- Chart Visualization (CSS Only) -->
+<div class="space-y-6">
+<!-- Row 1: Compensation -->
+<div>
+<div class="flex justify-between text-sm mb-2">
+<span class="font-medium text-gray-700 dark:text-gray-300">Total Compensation</span>
+<span class="font-bold text-primary dark:text-blue-400">3x Difference</span>
+</div>
+<div class="h-10 w-full bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden relative flex">
+<!-- Bar 1: Road -->
+<div class="h-full bg-gray-300 dark:bg-gray-600 flex items-center px-3" style="width: 33%">
+<span class="text-[10px] font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">2.8B KRW</span>
+</div>
+<!-- Bar 2: Building Site (Overlay Effect for visual) -->
+<div class="h-full bg-primary flex items-center justify-end px-3 absolute top-0 left-0 opacity-20 border-r-2 border-white" style="width: 100%">
+</div>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-primary dark:text-blue-400">
+                                                8.6B KRW
+                                            </div>
+</div>
+</div>
+<!-- Row 2: Unjust Enrichment -->
+<div>
+<div class="flex justify-between text-sm mb-2">
+<span class="font-medium text-gray-700 dark:text-gray-300">Unjust Enrichment (5y)</span>
+</div>
+<div class="h-10 w-full bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden relative flex">
+<!-- Bar 1: Road -->
+<div class="h-full bg-gray-300 dark:bg-gray-600 flex items-center px-3" style="width: 33%">
+<span class="text-[10px] font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">719M KRW</span>
+</div>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-primary dark:text-blue-400">
+                                                2.1B KRW
+                                            </div>
+<!-- Visualizing the rest of the bar as 'Potential Gain' -->
+<div class="h-full border-t-2 border-b-2 border-r-2 border-primary/30 bg-primary/5 absolute left-0 top-0 rounded-r-md" style="width: 100%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-gray-50 dark:bg-gray-900/30 p-4 border-t border-gray-100 dark:border-gray-800 rounded-b-xl flex justify-end">
+<button class="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
+                                    Download Detailed CSV
+                                </button>
+<button class="ml-3 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">save</span>
+                                    Save to Case File
+                                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- History Table (Bottom) -->
+<div class="mt-8 pb-8">
+<h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Calculation History</h3>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-left">
+<thead class="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800">
+<tr>
+<th class="px-6 py-3 font-semibold">Date</th>
+<th class="px-6 py-3 font-semibold">Scenario</th>
+<th class="px-6 py-3 font-semibold">Unit Price</th>
+<th class="px-6 py-3 font-semibold">Total Est.</th>
+<th class="px-6 py-3 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+<td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Oct 24, 2023 10:42 AM</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300">
+                                                Building Site
+                                            </span>
+</td>
+<td class="px-6 py-4 text-gray-500 dark:text-gray-400">₩ 2,000,000</td>
+<td class="px-6 py-4 font-bold text-gray-900 dark:text-white">₩ 8.6B</td>
+<td class="px-6 py-4 text-right">
+<button class="text-primary hover:text-primary-dark dark:text-blue-400 dark:hover:text-blue-300 font-medium text-xs">Load</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+<td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Oct 23, 2023 04:15 PM</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                                Road
+                                            </span>
+</td>
+<td class="px-6 py-4 text-gray-500 dark:text-gray-400">₩ 2,000,000</td>
+<td class="px-6 py-4 font-bold text-gray-900 dark:text-white">₩ 2.8B</td>
+<td class="px-6 py-4 text-right">
+<button class="text-primary hover:text-primary-dark dark:text-blue-400 dark:hover:text-blue-300 font-medium text-xs">Load</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
